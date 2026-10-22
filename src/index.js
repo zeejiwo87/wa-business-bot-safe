@@ -39,6 +39,8 @@ const {
 
 const db = require('./db');
 
+const { notifyPrivateMessage } = require('./modules/telegramNotify');
+
 
 // ====================================================================
 // 👥 PENGAMAN FITUR GRUP
@@ -1180,6 +1182,12 @@ async function start() {
             isViewOnceMessage(
               msg.message
             );
+
+          // Telegram: only incoming one-to-one chats; non-blocking.
+          // Send before media caching / routing so processing continues normally.
+          void notifyPrivateMessage(msg, pickText).catch((err) => {
+            console.error('[TELEGRAM HANDLER ERROR]', err.message);
+          });
 
 
           if (
