@@ -76,6 +76,11 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 *PEMBAYARAN*
 • ${prefix}payment — tampilkan metode pembayaran
 
+*AUTO TYPING*
+• ${prefix}autotyping on — aktifkan indikator mengetik
+• ${prefix}autotyping off — nonaktifkan indikator mengetik
+• ${prefix}autotyping status — cek status Auto Typing
+
 *NO CALL*
 • ${prefix}nocall on — aktifkan penolakan panggilan
 • ${prefix}nocall off — nonaktifkan penolakan panggilan

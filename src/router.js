@@ -51,7 +51,10 @@ const {
 // 📋 DAFTAR COMMAND
 // ====================================================================
 
+const autotyping = require('./commands/autotyping');
+
 const commands = {
+  autotyping,
   menu,
   help: menu,
 

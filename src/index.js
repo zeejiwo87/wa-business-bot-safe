@@ -785,6 +785,36 @@ async function start() {
   sock.sendMessage =
     async (...args) => {
 
+      // AUTO TYPING - private text messages only
+      try {
+        const [targetJid, content] = args;
+
+        if (
+          /@(s\.whatsapp\.net|lid)$/.test(String(targetJid || '')) &&
+          typeof content?.text === 'string' &&
+          !content?.edit &&
+          require('./modules/orderService').getSetting('auto_typing', 'off') === 'on'
+        ) {
+          try {
+            await Promise.race([
+              sock.sendPresenceUpdate('composing', targetJid),
+              new Promise(resolve => setTimeout(resolve, 1000))
+            ]);
+
+            await new Promise(resolve =>
+              setTimeout(resolve, 1200 + Math.floor(Math.random() * 800))
+            );
+          } finally {
+            await Promise.race([
+              sock.sendPresenceUpdate('paused', targetJid),
+              new Promise(resolve => setTimeout(resolve, 1000))
+            ]).catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.warn('[AUTO TYPING ERROR]', err.message);
+      }
+
       const sent =
         await originalSendMessage(
           ...args
