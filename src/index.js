@@ -688,6 +688,45 @@ async function deleteCachedMedia(
 // 🚀 START BOT
 // ====================================================================
 
+const { processReminders } = require('./modules/reminderScheduler');
+
+let reminderTimer = null;
+let reminderSocket = null;
+
+function stopReminderScheduler(sock) {
+  if (reminderSocket !== sock) return;
+
+  if (reminderTimer) {
+    clearInterval(reminderTimer);
+    reminderTimer = null;
+  }
+
+  reminderSocket = null;
+  console.log('[REMINDER] Scheduler stopped');
+}
+
+function startReminderScheduler(sock) {
+  if (reminderTimer) {
+    clearInterval(reminderTimer);
+  }
+
+  reminderSocket = sock;
+
+  const run = () => {
+    if (reminderSocket !== sock) return;
+
+    processReminders(sock).catch(err => {
+      console.error('[REMINDER SCHEDULER ERROR]', err.message);
+    });
+  };
+
+  reminderTimer = setInterval(run, 30000);
+
+  console.log('[REMINDER] Scheduler active - every 30 seconds');
+
+  run();
+}
+
 async function start() {
 
   await initMediaCache();
@@ -894,6 +933,7 @@ async function start() {
       if (
         connection === 'open'
       ) {
+        startReminderScheduler(sock);
 
         const botJid =
           String(
@@ -946,6 +986,7 @@ async function start() {
       if (
         connection === 'close'
       ) {
+        stopReminderScheduler(sock);
 
         const statusCode =
           lastDisconnect

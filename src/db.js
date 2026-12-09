@@ -207,4 +207,28 @@ db.prepare(`
 // EXPORT
 // ====================================================================
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS payment_reminders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_jid TEXT NOT NULL,
+    customer_name TEXT NOT NULL,
+    product TEXT NOT NULL,
+    amount INTEGER NOT NULL CHECK (amount > 0),
+    currency TEXT NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'MYR')),
+    duration TEXT NOT NULL DEFAULT '',
+    source_message_id TEXT UNIQUE,
+    due_at INTEGER NOT NULL,
+    remind_at INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (status IN ('pending', 'sending', 'sent', 'paid', 'cancelled', 'failed')),
+    sent_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    last_error TEXT
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_payment_reminders_schedule
+  ON payment_reminders(status, remind_at);
+`);
+
 module.exports = db;

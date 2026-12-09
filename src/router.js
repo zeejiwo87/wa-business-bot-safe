@@ -53,7 +53,17 @@ const {
 
 const autotyping = require('./commands/autotyping');
 
+const { form7, form30 } = require('./commands/form');
+const reminder = require('./commands/reminder');
+
+const { lunas, reminderdel } = require('./commands/reminderActions');
+
 const commands = {
+  lunas,
+  reminderdel,
+  form7,
+  form30,
+  reminder,
   autotyping,
   menu,
   help: menu,

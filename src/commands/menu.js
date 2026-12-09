@@ -78,6 +78,15 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 *PEMBAYARAN*
 • ${prefix}payment — tampilkan metode pembayaran
 
+*PAYMENT REMINDER*
+• ${prefix}form7 — form order mingguan (6 hari)
+• ${prefix}form30 — form order bulanan (25 hari)
+• ${prefix}reminder — reply form pelanggan
+• ${prefix}reminder list — daftar pengingat
+• ${prefix}reminder info ID — detail pengingat
+• ${prefix}lunas — tandai pembayaran lunas
+• ${prefix}reminderdel — batalkan pengingat
+
 *AUTO TYPING*
 • ${prefix}autotyping on — aktifkan indikator mengetik
 • ${prefix}autotyping off — nonaktifkan indikator mengetik
