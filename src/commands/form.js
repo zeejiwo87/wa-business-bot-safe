@@ -1,4 +1,4 @@
-﻿const config = require('../config');
+const config = require('../config');
 const moment = require('moment-timezone');
 
 async function sendForm(ctx, duration, days) {
@@ -11,7 +11,7 @@ async function sendForm(ctx, duration, days) {
 Nama pelanggan:
 Nomor WhatsApp:
 Produk:
-Nominal pembayaran:
+Nominal pembayaran (Rp/RM):
 
 Durasi langganan: ${duration}
 Tanggal order: ${orderDate.format('DD-MM-YYYY')}

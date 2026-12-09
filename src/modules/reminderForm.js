@@ -24,8 +24,24 @@ function normalizePhone(value) {
   return number;
 }
 
-function parseAmount(value) {
-  const raw = String(value || '').trim().toUpperCase();
+function parseAmount(value, phone = '') {
+  let raw = String(value || '').trim().toUpperCase();
+
+  if (!/^(RP|RM)/.test(raw)) {
+    const number = normalizePhone(phone);
+
+    if (number.startsWith('62')) {
+      raw = 'RP' + raw;
+    } else if (number.startsWith('60')) {
+      raw = 'RM' + raw;
+    } else {
+      throw new Error('Cantumkan mata uang Rp atau RM.');
+    }
+  }
+
+  if (raw.startsWith('RM')) {
+    raw = raw.replace(',', '.');
+  }
 
   const idr = raw.match(/^RP\s*(\d+|\d{1,3}(?:\.\d{3})+)$/);
   const myr = raw.match(/^RM\s*(\d+)(?:\.(\d{1,2}))?$/);
@@ -76,7 +92,7 @@ function parseForm(text) {
 
     if (!match) continue;
 
-    const key = match[1].trim().toLowerCase();
+    const key = match[1].trim().toLowerCase().replace('nominal pembayaran (rp/rm)', 'nominal pembayaran');
 
     if (!keys.includes(key)) continue;
     if (Object.hasOwn(fields, key)) {
@@ -148,7 +164,7 @@ function parseForm(text) {
     number: normalizePhone(fields['nomor whatsapp']),
     product: fields['produk'],
     duration: fields['durasi langganan'],
-    ...parseAmount(fields['nominal pembayaran']),
+    ...parseAmount(fields['nominal pembayaran'], fields['nomor whatsapp']),
     dueAt: due.valueOf(),
     remindAt: remind.valueOf()
   };

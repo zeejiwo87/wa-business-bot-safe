@@ -1,4 +1,4 @@
-﻿const db = require('../db');
+const db = require('../db');
 const moment = require('moment-timezone');
 const { jidNormalizedUser } = require('@whiskeysockets/baileys');
 const { unwrapMessage, pickText } = require('../utils/format');
@@ -20,13 +20,22 @@ async function activateReminder(ctx) {
     const formText = pickText({ message: quoted.quotedMessage });
     const data = parseForm(formText);
 
+    // Verifikasi nomor berdasarkan chat pelanggan.
     const customerJid = await resolveCustomerJid(
       ctx.sock,
-      sender,
+      chat,
       data.number
     );
 
-    await resolveCustomerJid(ctx.sock, chat, data.number);
+    // Form boleh dikirim oleh pelanggan atau akun bot sendiri.
+    const ownJids = [
+      ctx.sock.user?.id,
+      ctx.sock.user?.lid
+    ].filter(Boolean).map(jidNormalizedUser);
+
+    if (!ownJids.includes(sender)) {
+      await resolveCustomerJid(ctx.sock, sender, data.number);
+    }
 
     const sourceId = data.number + ':' + quoted.stanzaId;
 
