@@ -3,7 +3,7 @@ const makeWASocket = require('@whiskeysockets/baileys').default;
 const {
   useMultiFileAuthState,
   DisconnectReason,
-  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   Browsers,
   downloadMediaMessage,
   normalizeMessageContent,
@@ -733,7 +733,7 @@ async function start() {
   const {
     version,
   } =
-    await fetchLatestBaileysVersion();
+    await fetchLatestWaWebVersion();
 
 
   // ==================================================================
@@ -742,6 +742,7 @@ async function start() {
 
   const sock =
     makeWASocket({
+      shouldIgnoreJid: (jid) => jid === 'status@broadcast',
 
       version,
 
@@ -1069,6 +1070,7 @@ async function start() {
       messages,
       type,
     }) => {
+      console.log("[DEBUG WA]", type, messages?.length);
 
       // ==============================================================
       // ABAIKAN HISTORY / SINKRONISASI PESAN LAMA
