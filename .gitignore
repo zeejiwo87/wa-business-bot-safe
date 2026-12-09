@@ -34,3 +34,5 @@ Thumbs.db
 .vscode/
 .idea/
 sessions-backup/
+
+/storage/monitor/

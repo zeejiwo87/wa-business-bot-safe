@@ -727,7 +727,10 @@ function startReminderScheduler(sock) {
   run();
 }
 
+const { startHeartbeat, updateHeartbeat } = require('./modules/heartbeat');
+
 async function start() {
+  startHeartbeat();
 
   await initMediaCache();
 
@@ -933,6 +936,7 @@ async function start() {
       if (
         connection === 'open'
       ) {
+        updateHeartbeat('open');
         startReminderScheduler(sock);
 
         const botJid =
@@ -994,6 +998,8 @@ async function start() {
             ?.output
             ?.statusCode;
 
+
+        updateHeartbeat('close', statusCode, statusCode === DisconnectReason.loggedOut);
 
         const shouldReconnect =
           statusCode !==
