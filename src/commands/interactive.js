@@ -1,48 +1,44 @@
 async function testbutton(ctx) {
-  console.log('[INTERACTIVE] Button handler started');
+  console.log('[INTERACTIVE] Legacy Button started');
+
   const sent = await ctx.sock.sendMessage(ctx.from, {
-    interactive: {
-      body: 'Fauzy Store - Button Test',
+    replyButtons: {
+      body: 'Fauzy Store - Pilih Layanan',
       footer: 'Baileys 7.2.0',
-      nativeFlow: {
-        buttons: [
-          { type: 'quick_reply', id: 'test_menu', text: 'Menu' },
-          { type: 'quick_reply', id: 'test_ping', text: 'Ping' },
-          { type: 'quick_reply', id: 'test_payment', text: 'Payment' }
-        ]
-      }
+      buttons: [
+        { id: 'test_menu', text: 'Menu' },
+        { id: 'test_ping', text: 'Ping' },
+        { id: 'test_payment', text: 'Payment' }
+      ]
     }
-  }, { quoted: ctx.msg });
-  console.log('[INTERACTIVE SENT]', sent?.key?.id || 'NO MESSAGE ID');
+  });
+
+  console.log('[INTERACTIVE SENT]', sent?.key?.id);
 }
 
 async function testlist(ctx) {
-  console.log('[INTERACTIVE] List handler started');
+  console.log('[INTERACTIVE] Legacy List started');
+
   const sent = await ctx.sock.sendMessage(ctx.from, {
-    interactive: {
+    list: {
+      title: 'Fauzy Store',
       body: 'Silakan pilih layanan.',
+      buttonText: 'Pilih Layanan',
       footer: 'Fauzy Store',
-      nativeFlow: {
-        buttons: [
-          {
-            type: 'single_select',
-            title: 'Pilih Layanan',
-            sections: [
-              {
-                title: 'Menu Utama',
-                rows: [
-                  { id: 'test_menu', title: 'Menu', description: 'Daftar command' },
-                  { id: 'test_ping', title: 'Ping', description: 'Cek performa bot' },
-                  { id: 'test_payment', title: 'Payment', description: 'Metode pembayaran' }
-                ]
-              }
-            ]
-          }
-        ]
-      }
+      sections: [
+        {
+          title: 'Menu Utama',
+          rows: [
+            { id: 'test_menu', title: 'Menu', description: 'Daftar command' },
+            { id: 'test_ping', title: 'Ping', description: 'Cek performa bot' },
+            { id: 'test_payment', title: 'Payment', description: 'Metode pembayaran' }
+          ]
+        }
+      ]
     }
-  }, { quoted: ctx.msg });
-  console.log('[INTERACTIVE SENT]', sent?.key?.id || 'NO MESSAGE ID');
+  });
+
+  console.log('[INTERACTIVE SENT]', sent?.key?.id);
 }
 
 module.exports = { testbutton, testlist };
