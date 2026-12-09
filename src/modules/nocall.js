@@ -36,7 +36,45 @@ const recentlyRejectedCalls =
 // 📄 DEFAULT STATE
 // ====================================================================
 
+const { jidNormalizedUser } = require('@whiskeysockets/baileys');
+const recentlyNotifiedCallers = new Set();
+
+const DEFAULT_CALL_REPLY = `📵 *PANGGILAN TIDAK DAPAT DITERIMA*
+
+Mohon maaf Kak, saat ini kami tidak menerima panggilan suara maupun video melalui WhatsApp.
+
+Silakan sampaikan keperluan Kakak melalui chat. Admin kami akan membantu.
+
+Terima kasih atas pengertiannya. 🙏
+
+*${config.botName}*
+🌐 ${config.website}`;
+
+async function sendCallResponse(sock, caller) {
+  const target = jidNormalizedUser(caller);
+
+  if (!/@(lid|s\.whatsapp\.net)$/.test(target)) return;
+  if (recentlyNotifiedCallers.has(target)) return;
+
+  recentlyNotifiedCallers.add(target);
+
+  setTimeout(() => {
+    recentlyNotifiedCallers.delete(target);
+  }, 5 * 60 * 1000).unref();
+
+  try {
+    await sock.sendMessage(target, {
+      text: loadState().replyMessage || DEFAULT_CALL_REPLY
+    });
+
+    console.log('[NOCALL] Balasan otomatis dikirim');
+  } catch (err) {
+    console.error('[NOCALL REPLY ERROR]', err.message);
+  }
+}
+
 const DEFAULT_STATE = {
+  replyMessage: '',
   enabled: false,
 };
 
@@ -91,10 +129,10 @@ function loadState() {
 
 
     return {
-      enabled:
-        Boolean(
-          data?.enabled
-        ),
+      enabled: Boolean(data?.enabled),
+      replyMessage: typeof data?.replyMessage === 'string'
+        ? data.replyMessage
+        : '',
     };
 
   } catch (err) {
@@ -122,10 +160,10 @@ function saveState(state) {
   try {
 
     const data = {
-      enabled:
-        Boolean(
-          state?.enabled
-        ),
+      enabled: Boolean(state?.enabled),
+      replyMessage: typeof state?.replyMessage === 'string'
+        ? state.replyMessage
+        : loadState().replyMessage || '',
     };
 
 
@@ -297,6 +335,38 @@ async function handleNoCallCommand(
   // .nocall
   // .nocall status
   // ==================================================================
+
+  if (action === 'setpesan' || action === 'resetpesan') {
+    const replyMessage = action === 'resetpesan'
+      ? ''
+      : commandBody.replace(/^setpesan\s*/i, '').trim();
+
+    if (
+      action === 'setpesan' &&
+      (!replyMessage || replyMessage.length > 2000)
+    ) {
+      await sock.sendMessage(from, {
+        text: `Gunakan ${prefix}nocall setpesan <teks>\nMaksimal 2000 karakter.`
+      });
+      return true;
+    }
+
+    const saved = saveState({
+      ...loadState(),
+      replyMessage
+    });
+
+    await sock.sendMessage(from, {
+      text: !saved
+        ? 'Gagal menyimpan pesan No Call.'
+        : action === 'resetpesan'
+          ? '✅ Pesan No Call dikembalikan ke bawaan.'
+          : '✅ Pesan No Call berhasil disimpan.\n\n' + replyMessage
+    });
+
+    return true;
+  }
+
 
   if (
     !action ||
@@ -620,6 +690,8 @@ async function handleIncomingCall(
         callId,
         callFrom
       );
+
+      await sendCallResponse(sock, callFrom);
 
 
       console.log(

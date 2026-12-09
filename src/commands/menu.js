@@ -92,10 +92,12 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 • ${prefix}autotyping off — nonaktifkan indikator mengetik
 • ${prefix}autotyping status — cek status Auto Typing
 
-*NO CALL*
-• ${prefix}nocall on — aktifkan penolakan panggilan
-• ${prefix}nocall off — nonaktifkan penolakan panggilan
-• ${prefix}nocall — cek status No Call
+*NO CALL & AUTO RESPONSE*
+• ${prefix}nocall on — tolak panggilan dan balas otomatis
+• ${prefix}nocall off — nonaktifkan fitur
+• ${prefix}nocall status — cek status
+• ${prefix}nocall setpesan <teks> — ubah pesan balasan
+• ${prefix}nocall resetpesan — gunakan pesan bawaan
 
 *FITUR GRUP*
 • ${prefix}grup on — aktifkan bot di grup ini
