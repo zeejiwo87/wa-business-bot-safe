@@ -1,5 +1,6 @@
-﻿async function testbutton(ctx) {
-  await ctx.sock.sendMessage(ctx.from, {
+async function testbutton(ctx) {
+  console.log('[INTERACTIVE] Button handler started');
+  const sent = await ctx.sock.sendMessage(ctx.from, {
     interactive: {
       body: 'Fauzy Store - Button Test',
       footer: 'Baileys 7.2.0',
@@ -12,10 +13,12 @@
       }
     }
   }, { quoted: ctx.msg });
+  console.log('[INTERACTIVE SENT]', sent?.key?.id || 'NO MESSAGE ID');
 }
 
 async function testlist(ctx) {
-  await ctx.sock.sendMessage(ctx.from, {
+  console.log('[INTERACTIVE] List handler started');
+  const sent = await ctx.sock.sendMessage(ctx.from, {
     interactive: {
       body: 'Silakan pilih layanan.',
       footer: 'Fauzy Store',
@@ -39,6 +42,7 @@ async function testlist(ctx) {
       }
     }
   }, { quoted: ctx.msg });
+  console.log('[INTERACTIVE SENT]', sent?.key?.id || 'NO MESSAGE ID');
 }
 
 module.exports = { testbutton, testlist };
