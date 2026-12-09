@@ -908,7 +908,7 @@ async function start() {
 
 
         console.log(
-          `✅ ${config.botName} aktif.`
+          `✅ ${config.botName} aktif.\n🌐 Website: ${config.website}`
         );
 
 

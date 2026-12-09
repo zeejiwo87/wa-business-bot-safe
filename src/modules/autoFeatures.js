@@ -877,7 +877,8 @@ async function handlePrivateWelcome(
       {
         text: `Halo 👋
 
-Selamat datang di *Asistensi Tugas .ID*.
+Selamat datang di *Catalog.id Bot*.
+🌐 https://catalogprem.web.id
 
 Terima kasih telah menghubungi kami. Pesan Anda telah kami terima dan akan segera ditanggapi oleh admin.
 

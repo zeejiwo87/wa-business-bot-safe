@@ -1,4 +1,4 @@
-﻿const config = require('../config');
+const config = require('../config');
 
 const {
   isOwner,
@@ -260,7 +260,7 @@ async function me(ctx) {
 *Instagram:* ${instagramLink}
 *About:* ${about}
 
-✨ Powered by ${config.botName}`;
+✨ Powered by ${config.botName}\n🌐 ${config.website}`;
 
 
   if (photoUrl) {

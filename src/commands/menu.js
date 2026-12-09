@@ -14,7 +14,7 @@ async function menu(ctx) {
 
   const botName =
     config.botName ||
-    'Asistensi Tugas .ID';
+    'Catalog.id Bot';
 
   const owner =
     isOwner(
@@ -28,8 +28,9 @@ async function menu(ctx) {
 
   if (!owner) {
     const text = `✨ *${botName}* ✨
+🌐 ${config.website}
 
-Selamat datang di layanan *Asistensi Tugas .ID*.
+Selamat datang di layanan *Catalog.id Bot*.
 
 *INFORMASI*
 • ${prefix}payment — metode pembayaran
@@ -41,7 +42,7 @@ Selamat datang di layanan *Asistensi Tugas .ID*.
 
 Untuk informasi produk premium, harga, ketersediaan, atau pemesanan, silakan hubungi admin.
 
-Terima kasih telah menghubungi *Asistensi Tugas .ID*.`;
+Terima kasih telah menghubungi *Catalog.id Bot*.`;
 
     await ctx.reply(
       text
@@ -56,6 +57,7 @@ Terima kasih telah menghubungi *Asistensi Tugas .ID*.`;
   // ==================================================================
 
   const text = `✨ *${botName}* ✨
+🌐 ${config.website}
 👑 *OWNER MENU*
 
 *AI CUSTOMER SERVICE*

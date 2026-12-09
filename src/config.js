@@ -13,7 +13,9 @@ module.exports = {
 
   botName:
     process.env.BOT_NAME ||
-    'Asistensi Tugas .ID',
+    'Catalog.id Bot',
+
+  website: 'https://catalogprem.web.id',
 
 
   // ==================================================================

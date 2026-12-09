@@ -141,7 +141,7 @@ async function ping(ctx) {
 🔢 *PID:* ${process.pid}
 🕒 *Server Time:* ${getServerTime()}
 
-✅ ${config.botName} berjalan normal.`;
+✅ ${config.botName} berjalan normal.\n🌐 ${config.website}`;
 
   const sent = await ctx.sock.sendMessage(
     ctx.from,
