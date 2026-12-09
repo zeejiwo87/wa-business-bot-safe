@@ -51,11 +51,7 @@ const {
 // 📋 DAFTAR COMMAND
 // ====================================================================
 
-const { testbutton, testlist } = require('./commands/interactive');
-
 const commands = {
-  testbutton,
-  testlist,
   menu,
   help: menu,
 
@@ -202,23 +198,8 @@ async function route(sock, msg) {
     return;
   }
 
-  const interactiveCommands = new Map([
-    ['test_menu', 'menu'],
-    ['test_ping', 'ping'],
-    ['test_payment', 'payment']
-  ]);
-
-  const privateChat = /@(s\.whatsapp\.net|lid)$/.test(msg.key.remoteJid || '');
-
-  const selected = privateChat
-    ? require('@whiskeysockets/baileys').getInteractiveResponse(msg.message)
-    : undefined;
-
-  const action = interactiveCommands.get(selected?.id);
-
-  const text = action
-    ? `${config.prefix || '.'}${action}`
-    : (pickText(msg) || '');
+  const text =
+    pickText(msg) || '';
 
   const from =
     msg.key.remoteJid;

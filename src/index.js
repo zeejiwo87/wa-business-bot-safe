@@ -772,30 +772,6 @@ async function start() {
   // Agar pesan bot sendiri tidak masuk anti-delete.
   // ==================================================================
 
-  // TEMPORARY: Interactive delivery diagnostics
-  sock.ev.on('messages.update', (updates) => {
-    for (const item of updates || []) {
-      if (item.update?.status == null) continue;
-
-      const status = item.update.status;
-      const names = {
-        0: 'ERROR',
-        1: 'PENDING',
-        2: 'SERVER_ACK',
-        3: 'DELIVERY_ACK',
-        4: 'READ',
-        5: 'PLAYED'
-      };
-
-      console.log(
-        '[WA ACK]',
-        item.key?.id,
-        names[status] || status,
-        JSON.stringify(item.update.messageStubParameters || [])
-      );
-    }
-  });
-
   const botMessageIds =
     new Set();
 
