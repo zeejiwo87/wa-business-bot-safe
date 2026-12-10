@@ -78,6 +78,9 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 *PEMBAYARAN*
 • ${prefix}payment — tampilkan metode pembayaran
 
+*AI WEB SEARCH*
+• ${prefix}search <pertanyaan> — cari informasi internet dengan AI
+
 *MANAJEMEN KONTAK*
 • ${prefix}savekontak Nama — simpan atau perbarui kontak
 • ${prefix}reminder save — aktifkan reminder sekaligus simpan kontak

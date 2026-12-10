@@ -60,7 +60,10 @@ const { lunas, reminderdel } = require('./commands/reminderActions');
 
 const { savekontak } = require('./commands/contact');
 
+const search = require('./commands/search');
+
 const commands = {
+  search,
   savekontak,
   lunas,
   reminderdel,

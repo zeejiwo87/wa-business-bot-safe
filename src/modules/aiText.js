@@ -2584,5 +2584,6 @@ async function handleAITextCommand(
 // ====================================================================
 
 module.exports = {
+  callGemini,
   handleAITextCommand,
 };
