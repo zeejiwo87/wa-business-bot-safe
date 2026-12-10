@@ -176,7 +176,48 @@ async function handleVoice(ctx, mode) {
         400
       );
     } else {
-      answer = await readVoice(ctx);
+      const message = unwrapMessage(ctx.msg.message);
+      const quoted = message.extendedTextMessage?.contextInfo;
+      const content = quoted?.quotedMessage;
+
+      if (quoted?.remoteJid && quoted.remoteJid !== ctx.from) {
+        return ctx.reply('Pesan harus berasal dari chat ini.');
+      }
+
+      if (!content) {
+        return ctx.reply('Reply pesan teks atau voice note dengan .voice');
+      }
+
+      if (
+        content.viewOnceMessage ||
+        content.viewOnceMessageV2 ||
+        content.viewOnceMessageV2Extension ||
+        content.imageMessage?.viewOnce ||
+        content.videoMessage?.viewOnce ||
+        content.audioMessage?.viewOnce
+      ) {
+        return ctx.reply('Pesan sekali lihat tidak didukung.');
+      }
+
+      const quotedText = String(
+        content.conversation ||
+        content.extendedTextMessage?.text ||
+        ''
+      ).trim();
+
+      if (quotedText) {
+        if (quotedText.length > 4000) {
+          return ctx.reply('Pesan maksimal 4000 karakter.');
+        }
+
+        answer = await callGemini(
+          'Kamu adalah asisten pribadi Catalog.id. Tanggapi isi pesan secara langsung dan natural seperti teman. Sesuaikan bahasa pengguna, termasuk Jawa Malangan, ngoko, krama, walikan, Indonesia, Melayu Malaysia, Inggris dan bahasa campuran. Tanpa pembuka, tanpa markdown, tanpa mengulang pesan. Maksimal 100 kata.',
+          quotedText,
+          400
+        );
+      } else {
+        answer = await readVoice(ctx);
+      }
     }
 
     answer = answer.slice(0, 1200);

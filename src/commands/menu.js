@@ -82,7 +82,7 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 • ${prefix}tts <teks> — ubah teks menjadi voice note
 • ${prefix}tts — reply pesan untuk dibacakan
 • ${prefix}voice <pertanyaan> — jawaban AI berupa suara
-• ${prefix}voice — reply voice note untuk dijawab AI
+• ${prefix}voice — reply teks atau voice note untuk dijawab AI
 
 *AI WEB SEARCH*
 • ${prefix}search <pertanyaan> — cari informasi internet dengan AI
