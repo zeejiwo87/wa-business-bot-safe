@@ -80,6 +80,7 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 
 *AI VOICE ASSISTANT*
 • ${prefix}tts <teks> — ubah teks menjadi voice note
+• ${prefix}tts — reply pesan untuk dibacakan
 • ${prefix}voice <pertanyaan> — jawaban AI berupa suara
 • ${prefix}voice — reply voice note untuk dijawab AI
 

@@ -1,5 +1,5 @@
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
-const { unwrapMessage } = require('../utils/format');
+const { unwrapMessage, pickText } = require('../utils/format');
 const { callGemini } = require('../modules/aiText');
 const {
   textToVoice,
@@ -114,7 +114,40 @@ async function handleVoice(ctx, mode) {
   if (ctx.msg?.key?.fromMe !== true) return;
   if (!/@(lid|s\.whatsapp\.net)$/.test(ctx.from || '')) return;
 
-  const input = String(ctx.argsText || '').trim();
+  let input = String(ctx.argsText || '').trim();
+
+  // TTS dari pesan yang direply
+  if (mode === 'tts' && !input) {
+    const message = unwrapMessage(ctx.msg.message);
+    const quoted = message.extendedTextMessage?.contextInfo;
+
+    if (quoted?.remoteJid && quoted.remoteJid !== ctx.from) {
+      return ctx.reply('Pesan harus berasal dari chat ini.');
+    }
+
+    if (quoted?.quotedMessage) {
+      const content = quoted.quotedMessage;
+
+      if (
+        content.viewOnceMessage ||
+        content.viewOnceMessageV2 ||
+        content.viewOnceMessageV2Extension ||
+        content.imageMessage?.viewOnce ||
+        content.videoMessage?.viewOnce ||
+        content.audioMessage?.viewOnce
+      ) {
+        return ctx.reply('Pesan sekali lihat tidak didukung.');
+      }
+
+      input = pickText({ message: content });
+    }
+
+    if (!input) {
+      return ctx.reply(
+        'Gunakan .tts <teks> atau reply pesan teks dengan .tts'
+      );
+    }
+  }
 
   if (mode === 'tts' && !input) {
     return ctx.reply('Gunakan: .tts <teks>');
