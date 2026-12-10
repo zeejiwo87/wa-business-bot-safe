@@ -78,6 +78,13 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 *PEMBAYARAN*
 • ${prefix}payment — tampilkan metode pembayaran
 
+*PERSONAL JARVIS*
+• ${prefix}jarvis <teks> — ngobrol dengan asisten pribadi
+• ${prefix}jarvis — reply pesan untuk ditanggapi
+• ${prefix}jarvis voice <teks> — jawaban berupa suara
+• ${prefix}jarvis search <pertanyaan> — pencarian internet
+• ${prefix}jarvis reset — hapus riwayat percakapan
+
 *AI VOICE ASSISTANT*
 • ${prefix}tts <teks> — ubah teks menjadi voice note
 • ${prefix}tts — reply pesan untuk dibacakan

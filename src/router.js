@@ -64,7 +64,10 @@ const search = require('./commands/search');
 
 const { tts, voice } = require('./commands/voice');
 
+const jarvis = require('./commands/jarvis');
+
 const commands = {
+  jarvis,
   tts,
   voice,
   search,
