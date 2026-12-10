@@ -62,7 +62,11 @@ const { savekontak } = require('./commands/contact');
 
 const search = require('./commands/search');
 
+const { tts, voice } = require('./commands/voice');
+
 const commands = {
+  tts,
+  voice,
   search,
   savekontak,
   lunas,

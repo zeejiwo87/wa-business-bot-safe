@@ -1,0 +1,183 @@
+﻿const { downloadMediaMessage } = require('@whiskeysockets/baileys');
+const { unwrapMessage } = require('../utils/format');
+const { callGemini } = require('../modules/aiText');
+const {
+  textToVoice,
+  convertAudio,
+  geminiRequest
+} = require('../modules/voiceService');
+
+let busy = false;
+let lastRequest = 0;
+
+const MAX_AUDIO = 8 * 1024 * 1024;
+
+async function readVoice(ctx) {
+  const message = unwrapMessage(ctx.msg.message);
+  const quoted = message.extendedTextMessage?.contextInfo;
+
+  if (!quoted?.quotedMessage || !quoted?.stanzaId) {
+    throw new Error('Silakan reply voice note dengan .voice');
+  }
+
+  const content = quoted.quotedMessage;
+  const audio = content.audioMessage;
+
+  if (!audio || audio.viewOnce) {
+    throw new Error('Pesan yang direply harus berupa audio biasa.');
+  }
+
+  if (Number(audio.seconds || 0) > 120 ||
+      Number(audio.fileLength || 0) > MAX_AUDIO) {
+    throw new Error('Voice note maksimal 120 detik dan 8 MB.');
+  }
+
+  if (quoted.remoteJid && quoted.remoteJid !== ctx.from) {
+    throw new Error('Audio harus berasal dari chat ini.');
+  }
+
+  const stream = await downloadMediaMessage({
+    key: {
+      remoteJid: ctx.from,
+      id: quoted.stanzaId,
+      fromMe: false
+    },
+    message: content
+  }, 'stream', {
+    options: { timeout: 15000 }
+  });
+
+  const chunks = [];
+  let size = 0;
+
+  const timer = setTimeout(() => {
+    stream.destroy(new Error('Download audio timeout.'));
+  }, 20000);
+
+  try {
+    for await (const chunk of stream) {
+      size += chunk.length;
+
+      if (size > MAX_AUDIO) {
+        throw new Error('Ukuran audio melebihi batas.');
+      }
+
+      chunks.push(chunk);
+    }
+  } finally {
+    clearTimeout(timer);
+    stream.destroy();
+  }
+
+  const wav = await convertAudio(
+    Buffer.concat(chunks),
+    ['-f', 'ogg'],
+    ['-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-f', 'wav']
+  );
+
+  const result = await geminiRequest(
+    process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+    {
+      contents: [{
+        parts: [
+          {
+            text: 'Jawab pertanyaan dalam audio ini secara natural, maksimal 100 kata, menggunakan bahasa yang sesuai dengan pembicara. Jika tidak jelas, mintalah pengulangan.'
+          },
+          {
+            inlineData: {
+              mimeType: 'audio/wav',
+              data: wav.toString('base64')
+            }
+          }
+        ]
+      }],
+      generationConfig: {
+        maxOutputTokens: 400
+      }
+    }
+  );
+
+  const answer = result.candidates?.[0]?.content?.parts
+    ?.filter(p => !p.thought && p.text)
+    .map(p => p.text)
+    .join(' ')
+    .trim();
+
+  if (!answer) {
+    throw new Error('AI tidak dapat memahami audio.');
+  }
+
+  return answer;
+}
+
+async function handleVoice(ctx, mode) {
+  if (ctx.msg?.key?.fromMe !== true) return;
+  if (!/@(lid|s\.whatsapp\.net)$/.test(ctx.from || '')) return;
+
+  const input = String(ctx.argsText || '').trim();
+
+  if (mode === 'tts' && !input) {
+    return ctx.reply('Gunakan: .tts <teks>');
+  }
+
+  if (input.length > 1200) {
+    return ctx.reply('Maksimal 1200 karakter.');
+  }
+
+  if (busy || Date.now() - lastRequest < 5000) {
+    return ctx.reply('Tunggu proses voice sebelumnya selesai.');
+  }
+
+  busy = true;
+  lastRequest = Date.now();
+
+  let answer = '';
+
+  try {
+    if (mode === 'tts') {
+      answer = input;
+    } else if (input) {
+      answer = await callGemini(
+        'Anda adalah asisten pribadi Catalog.id. Jawab secara natural, maksimal 100 kata, tanpa markdown, dalam bahasa pengguna.',
+        input,
+        400
+      );
+    } else {
+      answer = await readVoice(ctx);
+    }
+
+    answer = answer.slice(0, 1200);
+
+    const audio = await textToVoice(answer);
+
+    await ctx.sock.sendMessage(ctx.from, {
+      audio,
+      mimetype: 'audio/ogg; codecs=opus',
+      ptt: true
+    }, {
+      quoted: ctx.msg
+    });
+
+    console.log('[VOICE] Voice note sent');
+
+  } catch (err) {
+    console.warn('[VOICE ERROR]', err.name);
+
+    return ctx.reply(answer
+      ? 'Voice note gagal dibuat. Berikut jawaban teks:\n\n' + answer
+      : 'Voice gagal diproses. Gunakan .voice pertanyaan atau reply voice note OGG maksimal 120 detik.'
+    );
+  } finally {
+    busy = false;
+  }
+}
+
+async function tts(ctx) {
+  return handleVoice(ctx, 'tts');
+}
+
+async function voice(ctx) {
+  return handleVoice(ctx, 'voice');
+}
+
+module.exports = { tts, voice };

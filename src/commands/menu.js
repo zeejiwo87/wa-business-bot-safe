@@ -78,6 +78,11 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 *PEMBAYARAN*
 • ${prefix}payment — tampilkan metode pembayaran
 
+*AI VOICE ASSISTANT*
+• ${prefix}tts <teks> — ubah teks menjadi voice note
+• ${prefix}voice <pertanyaan> — jawaban AI berupa suara
+• ${prefix}voice — reply voice note untuk dijawab AI
+
 *AI WEB SEARCH*
 • ${prefix}search <pertanyaan> — cari informasi internet dengan AI
 
