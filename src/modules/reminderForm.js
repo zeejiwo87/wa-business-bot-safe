@@ -13,6 +13,8 @@ function normalizePhone(value) {
 
   if (number.startsWith('08') && !raw.startsWith('+')) {
     number = '62' + number.slice(1);
+  } else if (number.startsWith('01') && !raw.startsWith('+')) {
+    number = '60' + number.slice(1);
   } else if (number.startsWith('0')) {
     throw new Error('Gunakan kode negara, contoh +60 untuk Malaysia.');
   }
@@ -92,7 +94,7 @@ function parseForm(text) {
 
     if (!match) continue;
 
-    const key = match[1].trim().toLowerCase().replace('nominal pembayaran (rp/rm)', 'nominal pembayaran');
+    const key = match[1].trim().toLowerCase().replace('nominal pembayaran (rp/rm)', 'nominal pembayaran').replace('nomor whatsapp / username', 'nomor whatsapp');
 
     if (!keys.includes(key)) continue;
     if (Object.hasOwn(fields, key)) {
@@ -103,11 +105,11 @@ function parseForm(text) {
   }
 
   for (const key of keys) {
-    if (!fields[key]) {
+    if (key !== 'nomor whatsapp' && !fields[key]) {
       throw new Error('Data belum lengkap: ' + key);
     }
 
-    if (fields[key].length > 200) {
+    if ((fields[key] || '').length > 200) {
       throw new Error('Data terlalu panjang: ' + key);
     }
   }
@@ -159,12 +161,21 @@ function parseForm(text) {
     throw new Error('Jadwal pengingat H-1 pukul 09.00 WIB sudah lewat.');
   }
 
+  const identity = fields['nomor whatsapp'] || '';
+  const username = /^@[a-zA-Z0-9_.]{1,64}$/.test(identity)
+    ? identity
+    : '';
+  const number = identity && !username
+    ? normalizePhone(identity)
+    : '';
+
   return {
     name: fields['nama pelanggan'],
-    number: normalizePhone(fields['nomor whatsapp']),
+    username,
+    number,
     product: fields['produk'],
     duration: fields['durasi langganan'],
-    ...parseAmount(fields['nominal pembayaran'], fields['nomor whatsapp']),
+    ...parseAmount(fields['nominal pembayaran'], number),
     dueAt: due.valueOf(),
     remindAt: remind.valueOf()
   };

@@ -9,7 +9,7 @@ async function sendForm(ctx, duration, days) {
     `📝 *FORM ORDER CATALOG.ID*
 
 Nama pelanggan:
-Nomor WhatsApp:
+Nomor WhatsApp / Username:
 Produk:
 Nominal pembayaran (Rp/RM):
 

@@ -34,15 +34,20 @@ async function activateReminder(ctx, { saveCustomerContact = false } = {}) {
     ].filter(Boolean).map(jidNormalizedUser);
 
     if (!ownJids.includes(sender)) {
-      await resolveCustomerJid(ctx.sock, sender, data.number);
+      if (data.number) {
+        await resolveCustomerJid(ctx.sock, sender, data.number);
+      } else if (sender !== chat) {
+        throw new Error('Form tanpa nomor harus berasal dari chat pelanggan ini.');
+      }
     }
 
-    const sourceId = data.number + ':' + quoted.stanzaId;
+    const sourceId = (data.number || customerJid) + ':' + quoted.stanzaId;
 
     const existing = db.prepare(`
       SELECT id FROM payment_reminders
       WHERE source_message_id = ?
-    `).get(sourceId);
+OR (customer_jid = ? AND substr(source_message_id, -length(?)) = ?)
+    `).get(sourceId, customerJid, ':' + quoted.stanzaId, ':' + quoted.stanzaId);
 
     if (existing) {
       return ctx.reply(`Form ini sudah terdaftar sebagai reminder #${existing.id}.`);
@@ -85,7 +90,7 @@ async function activateReminder(ctx, { saveCustomerContact = false } = {}) {
       `✅ *REMINDER BERHASIL DIAKTIFKAN*\n\n` +
       `ID: #${result.lastInsertRowid}\n` +
       `Pelanggan: ${data.name}\n` +
-      `Nomor WhatsApp: +${data.number}\n` +
+      `WhatsApp: ${data.number ? "+" + data.number : data.username || "Identitas chat pribadi"}\n` +
       `Produk: ${data.product}\n` +
       `Durasi: ${data.duration}\n` +
       `Tagihan: ${formatAmount(data.amount, data.currency)}\n` +

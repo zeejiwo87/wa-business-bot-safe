@@ -1,8 +1,16 @@
-﻿const { jidNormalizedUser } = require('@whiskeysockets/baileys');
+const { jidNormalizedUser } = require('@whiskeysockets/baileys');
 const { normalizePhone } = require('./reminderForm');
 
 async function resolveCustomerJid(sock, senderJid, phone) {
   const sender = jidNormalizedUser(String(senderJid || ''));
+  if (!phone) {
+    if (!/^\d+@(lid|s\.whatsapp\.net)$/.test(sender)) {
+      throw new Error('Identitas chat pribadi tidak valid.');
+    }
+
+    return sender;
+  }
+
   const number = normalizePhone(phone);
   const expected = number + '@s.whatsapp.net';
 
