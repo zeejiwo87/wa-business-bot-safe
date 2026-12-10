@@ -1,4 +1,4 @@
-﻿const { spawn } = require('node:child_process');
+const { spawn } = require('node:child_process');
 
 const MAX_AUDIO = 8 * 1024 * 1024;
 
@@ -105,7 +105,7 @@ async function textToVoice(value) {
   const data = await geminiRequest(model, {
     contents: [{
       parts: [{
-        text: 'Bacakan teks berikut dengan jelas dan natural, tanpa tambahan komentar:\n' + text
+        text: text
       }]
     }],
     generationConfig: {

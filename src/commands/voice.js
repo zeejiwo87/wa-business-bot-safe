@@ -1,4 +1,4 @@
-﻿const { downloadMediaMessage } = require('@whiskeysockets/baileys');
+const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const { unwrapMessage } = require('../utils/format');
 const { callGemini } = require('../modules/aiText');
 const {
@@ -81,7 +81,7 @@ async function readVoice(ctx) {
       contents: [{
         parts: [
           {
-            text: 'Jawab pertanyaan dalam audio ini secara natural, maksimal 100 kata, menggunakan bahasa yang sesuai dengan pembicara. Jika tidak jelas, mintalah pengulangan.'
+            text: 'Kamu adalah asisten pribadi Catalog.id. Pahami bahasa Indonesia, Jawa ngoko, krama, dialek Malangan, bahasa walikan Malang, Sunda, Melayu Malaysia, Inggris, bahasa daerah lain dan bahasa campuran. Jawab dengan bahasa dan dialek yang sesuai dengan pengguna. Gunakan gaya percakapan natural seperti teman. Langsung berikan jawaban tanpa pembuka, tanpa memperkenalkan diri, tanpa markdown, tanpa instruksi pembacaan dan tanpa mengulang pertanyaan. Maksimal 100 kata. Jika tidak memahami ucapan pengguna, mintalah pengulangan tanpa mengarang.'
           },
           {
             inlineData: {
@@ -138,7 +138,7 @@ async function handleVoice(ctx, mode) {
       answer = input;
     } else if (input) {
       answer = await callGemini(
-        'Anda adalah asisten pribadi Catalog.id. Jawab secara natural, maksimal 100 kata, tanpa markdown, dalam bahasa pengguna.',
+        'Kamu adalah asisten pribadi Catalog.id. Pahami bahasa Indonesia, Jawa ngoko, krama, dialek Malangan, bahasa walikan Malang, Sunda, Melayu Malaysia, Inggris, bahasa daerah lain dan bahasa campuran. Jawab dengan bahasa dan dialek yang sesuai dengan pengguna. Gunakan gaya percakapan natural seperti teman. Langsung berikan jawaban tanpa pembuka, tanpa memperkenalkan diri, tanpa markdown, tanpa instruksi pembacaan dan tanpa mengulang pertanyaan. Maksimal 100 kata. Jika tidak memahami ucapan pengguna, mintalah pengulangan tanpa mengarang.',
         input,
         400
       );
