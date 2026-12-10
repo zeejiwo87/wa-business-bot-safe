@@ -1,8 +1,4 @@
-﻿const {
-  saveContact,
-  autoContactEnabled,
-  setAutoContact
-} = require('../modules/contactService');
+const { saveContact } = require('../modules/contactService');
 
 function allowed(ctx) {
   return ctx.msg?.key?.fromMe === true &&
@@ -33,23 +29,4 @@ async function savekontak(ctx) {
   }
 }
 
-async function autokontak(ctx) {
-  if (!allowed(ctx)) return;
-
-  const mode = String(ctx.args?.[0] || 'status').toLowerCase();
-
-  if (mode === 'on' || mode === 'off') {
-    setAutoContact(mode === 'on');
-    return ctx.reply(`✅ Auto Save Contact: ${mode.toUpperCase()}`);
-  }
-
-  return ctx.reply(
-    `📇 *AUTO SAVE CONTACT*\n\n` +
-    `Status: ${autoContactEnabled() ? 'ON' : 'OFF'}\n\n` +
-    `.autokontak on\n` +
-    `.autokontak off\n` +
-    `.autokontak status`
-  );
-}
-
-module.exports = { savekontak, autokontak };
+module.exports = { savekontak };

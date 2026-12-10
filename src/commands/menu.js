@@ -78,6 +78,10 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 *PEMBAYARAN*
 • ${prefix}payment — tampilkan metode pembayaran
 
+*MANAJEMEN KONTAK*
+• ${prefix}savekontak Nama — simpan atau perbarui kontak
+• ${prefix}reminder save — aktifkan reminder sekaligus simpan kontak
+
 *PAYMENT REMINDER*
 • ${prefix}form7 — form order mingguan (6 hari)
 • ${prefix}form30 — form order bulanan (25 hari)

@@ -5,7 +5,7 @@ const { unwrapMessage, pickText } = require('../utils/format');
 const { parseForm, formatAmount } = require('./reminderForm');
 const { resolveCustomerJid } = require('./reminderIdentity');
 
-async function activateReminder(ctx) {
+async function activateReminder(ctx, { saveCustomerContact = false } = {}) {
   try {
     const message = unwrapMessage(ctx.msg.message);
     const quoted = message.extendedTextMessage?.contextInfo;
@@ -69,6 +69,17 @@ async function activateReminder(ctx) {
       now,
       now
     );
+
+    if (saveCustomerContact && ctx.msg?.key?.fromMe === true) {
+      try {
+        const { saveContact } = require('./contactService');
+
+        await saveContact(ctx.sock, customerJid, data.name);
+        console.log('[REMINDER CONTACT] Contact saved');
+      } catch (err) {
+        console.warn('[REMINDER CONTACT ERROR]', err.message);
+      }
+    }
 
     return ctx.reply(
       `✅ *REMINDER BERHASIL DIAKTIFKAN*\n\n` +

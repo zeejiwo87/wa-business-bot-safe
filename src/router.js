@@ -58,11 +58,10 @@ const reminder = require('./commands/reminder');
 
 const { lunas, reminderdel } = require('./commands/reminderActions');
 
-const { savekontak, autokontak } = require('./commands/contact');
+const { savekontak } = require('./commands/contact');
 
 const commands = {
   savekontak,
-  autokontak,
   lunas,
   reminderdel,
   form7,

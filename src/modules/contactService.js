@@ -1,5 +1,4 @@
-﻿const { jidNormalizedUser } = require('@whiskeysockets/baileys');
-const { getSetting, setSetting } = require('./orderService');
+const { jidNormalizedUser } = require('@whiskeysockets/baileys');
 
 async function saveContact(sock, target, name) {
   const jid = jidNormalizedUser(String(target || ''));
@@ -49,16 +48,4 @@ async function saveContact(sock, target, name) {
   return { name: fullName, number: pnJid.split('@')[0] };
 }
 
-function autoContactEnabled() {
-  return getSetting('auto_contact', 'off') === 'on';
-}
-
-function setAutoContact(enabled) {
-  setSetting('auto_contact', enabled ? 'on' : 'off');
-}
-
-module.exports = {
-  saveContact,
-  autoContactEnabled,
-  setAutoContact
-};
+module.exports = { saveContact };

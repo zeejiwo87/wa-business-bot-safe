@@ -13,6 +13,11 @@ async function reminder(ctx) {
 
   const mode = String(ctx.args?.[0] || '').toLowerCase();
 
+  if (mode === 'save') {
+    if (ctx.msg?.key?.fromMe !== true) return;
+    return activateReminder(ctx, { saveCustomerContact: true });
+  }
+
   if (!mode) {
     return activateReminder(ctx);
   }
@@ -93,6 +98,7 @@ async function reminder(ctx) {
     '*PAYMENT REMINDER CATALOG.ID*\n\n' +
     '.form7 / .form30 - tampilkan template\n' +
     '.reminder - reply form pelanggan\n' +
+    '.reminder save - aktifkan dan simpan kontak\n' +
     '.reminder list - daftar pengingat\n' +
     '.reminder info ID - detail pengingat\n' +
     '.lunas [ID] - tandai lunas\n' +
