@@ -26,7 +26,6 @@ const {
 
 const {
   me,
-  commandList,
 } = require('./commands/profile');
 
 const googleimage = require('./commands/googleimage');
@@ -81,8 +80,8 @@ const commands = {
   menu,
   help: menu,
 
-  command: commandList,
-  commands: commandList,
+  command: menu,
+  commands: menu,
 
   ping,
   me,

@@ -1,7 +1,5 @@
 const config = require('../config');
-const {
-  isOwner,
-} = require('../utils/format');
+
 
 
 // ====================================================================
@@ -16,10 +14,7 @@ async function menu(ctx) {
     config.botName ||
     'Catalog.id Bot';
 
-  const owner =
-    isOwner(
-      ctx.msg
-    );
+  const owner = ctx.msg?.key?.fromMe === true;
 
 
   // ==================================================================
@@ -81,6 +76,7 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 *PERSONAL JARVIS*
 • ${prefix}jarvis <teks> — ngobrol dengan asisten pribadi
 • ${prefix}jarvis — reply pesan untuk ditanggapi
+• ${prefix}jarvis voice — reply pesan dengan jawaban VN
 • ${prefix}jarvis voice <teks> — jawaban berupa suara
 • ${prefix}jarvis search <pertanyaan> — pencarian internet
 • ${prefix}jarvis reset — hapus riwayat percakapan
@@ -104,8 +100,8 @@ Command AI manual tetap dapat digunakan meskipun ${prefix}aioff.
 • ${prefix}reminder — reply form pelanggan
 • ${prefix}reminder list — daftar pengingat
 • ${prefix}reminder info ID — detail pengingat
-• ${prefix}lunas — tandai pembayaran lunas
-• ${prefix}reminderdel — batalkan pengingat
+• ${prefix}lunas [ID] — tandai pembayaran lunas
+• ${prefix}reminderdel [ID] — batalkan pengingat
 
 *AUTO TYPING*
 • ${prefix}autotyping on — aktifkan indikator mengetik
@@ -145,9 +141,13 @@ Saat ${prefix}grup off, bot tidak akan merespons pesan maupun command lain di gr
 • ${prefix}reset uploads confirm — hapus file upload
 • ${prefix}reset deliveries confirm — hapus file delivery
 
-*DAFTAR COMMAND*
+*MENU & DAFTAR COMMAND*
 • ${prefix}command
-• ${prefix}commands`;
+• ${prefix}commands — daftar command
+• ${prefix}menu — tampilkan menu
+• ${prefix}help — alias menu
+• ${prefix}bayar — alias payment
+• ${prefix}group — alias grup`;
 
   await ctx.reply(
     text
