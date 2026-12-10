@@ -1,6 +1,35 @@
-﻿const { callGemini } = require('../modules/aiText');
+const { callGemini } = require('../modules/aiText');
 const { textToVoice } = require('../modules/voiceService');
 const { unwrapMessage } = require('../utils/format');
+
+const { jidNormalizedUser } = require('@whiskeysockets/baileys');
+
+let ownerProfile = {};
+
+try {
+  ownerProfile = require('../data/jarvisProfile');
+} catch (err) {
+  if (err.code !== 'MODULE_NOT_FOUND') throw err;
+}
+
+function getOwnerContext(ctx) {
+  const chat = jidNormalizedUser(ctx.from || '');
+
+  const ownJids = [
+    ctx.sock.user?.id,
+    ctx.sock.user?.lid
+  ].filter(Boolean).map(jidNormalizedUser);
+
+  if (!ownJids.includes(chat)) return '';
+
+  return '\n\nPROFIL OWNER:\n' +
+    JSON.stringify(ownerProfile) +
+    '\nKenali Fauzy sebagai owner sekaligus teman ngobrol. ' +
+    'Panggil Fauzy, bro, atau rek sesuai konteks. ' +
+    'Jangan mengulang profil tanpa diminta. ' +
+    'Boleh bercanda dengan dark jokes yang sesuai situasi. ' +
+    'Jangan mengarang fakta pribadi yang tidak diketahui.';
+}
 
 const history = new Map();
 const MAX_CHATS = 50;
@@ -127,7 +156,7 @@ async function jarvis(ctx) {
     };
 
     answer = await callGemini(
-      SYSTEM_PROMPT + (
+      SYSTEM_PROMPT + getOwnerContext(ctx) + (
         voiceMode
           ? '\nJawab maksimal 100 kata tanpa markdown.'
           : ''

@@ -36,3 +36,5 @@ Thumbs.db
 sessions-backup/
 
 /storage/monitor/
+
+/src/data/jarvisProfile.js
